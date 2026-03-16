@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JNBY | 灵感聚合</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --text-primary: #f5f5f0;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666;
+            --accent-gold: #c9a962;
+            --accent-warm: #8b7355;
+            --border-subtle: rgba(255,255,255,0.08);
+            --transition-slow: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-medium: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 加载动画 */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            letter-spacing: 0.5em;
+            color: var(--accent-gold);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* 导航 */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+            transition: var(--transition-medium);
+        }
+
+        nav.scrolled {
+            background: rgba(10,10,10,0.98);
+            padding: 16px 24px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            letter-spacing: 0.3em;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition-fast);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent-gold);
+            transition: var(--transition-fast);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(201,169,98,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(139,115,85,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.02) 0%, transparent 60%);
+            animation: drift 20s ease-in-out infinite;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .hero-subtitle {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 0.5s;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 8vw, 64px);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 32px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease forwards 0.7s;
+        }
+
+        .hero-title span {
+            display: block;
+            font-size: 0.5em;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+            margin-top: 16px;
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 400px;
+            margin: 0 auto 48px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 0.9s;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 1.2s;
+        }
+
+        .scroll-indicator span {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            color: var(--text-muted);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--accent-gold), transparent);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLine {
+            0%, 100% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            51% { transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* Section 通用 */
+        section {
+            padding: 100px 24px;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-tag {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .section-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* KOL 内容区 */
+        .content-section {
+            background: var(--bg-secondary);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .content-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            position: relative;
+        }
+
+        .content-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(201,169,98,0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: var(--transition-fast);
+            z-index: 1;
+        }
+
+        .content-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201,169,98,0.3);
+        }
+
+        .content-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .content-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-platform {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            padding: 6px 12px;
+            background: rgba(201,169,98,0.1);
+            border-radius: 2px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .card-author {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-author::before {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: var(--text-muted);
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .stat {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        .stat span {
+            color: var(--text-primary);
+            font-size: 14px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* 产品区 */
+        .products-section {
+            background: var(--bg-primary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .product-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            transition: var(--transition-medium);
+        }
+
+        .product-card:hover {
+            border-color: rgba(201,169,98,0.3);
+        }
+
+        .product-image-wrap {
+            position: relative;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.08);
+        }
+
+        .product-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, transparent 100%);
+            transform: translateY(100%);
+            transition: var(--transition-medium);
+        }
+
+        .product-card:hover .product-overlay {
+            transform: translateY(0);
+        }
+
+        .product-tag {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .product-price span {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* 精选故事 */
+        .story-section {
+            background: var(--bg-secondary);
+            padding: 0;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .story-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .story-item {
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .story-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .story-item:hover .story-image {
+            transform: scale(1.05);
+        }
+
+        .story-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px;
+            background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.5) 60%, transparent 100%);
+        }
+
+        .story-label {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+        }
+
+        .story-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 12px;
+        }
+
+        .story-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            max-width: 360px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 120px 24px;
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(201,169,98,0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 400;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .cta-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gold);
+            transition: var(--transition-medium);
+            z-index: -1;
+        }
+
+        .cta-button:hover {
+            color: var(--bg-primary);
+        }
+
+        .cta-button:hover::before {
+            left: 0;
+        }
+
+        .cta-button svg {
+            transition: transform var(--transition-fast);
+        }
+
+        .cta-button:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            padding: 60px 24px;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            letter-spacing: 0.4em;
+            margin-bottom: 24px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+
+        .footer-links a {
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-gold);
+        }
+
+        .footer-copy {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        /* 筛选标签 */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(201,169,98,0.05);
+        }
+
+        /* 渐入动画 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 装饰线 */
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent-gold), transparent);
+            margin: 0 auto 32px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="loader-text">JNBY</div>
+    </div>
+
+    <!-- 导航 -->
+    <nav id="nav">
+        <a href="#" class="logo">JNBY</a>
+        <div class="nav-links">
+            <a href="#content">内容精选</a>
+            <a href="#products">同款单品</a>
+            <a href="#stories">品牌故事</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-subtitle">INSPIRATION COLLECTION</div>
+            <h1 class="hero-title">
+                灵感聚合
+                <span>发现生活的诗意</span>
+            </h1>
+            <p class="hero-desc">
+                汇聚优质 KOL 与 KOC 内容，从穿搭灵感到生活方式，探索江南布衣的美学世界
+            </p>
+        </div>
+        <div class="scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- 内容精选 -->
+    <section class="content-section" id="content">
+        <div class="section-header reveal">
+            <span class="section-tag">CURATED CONTENT</span>
+            <h2 class="section-title">内容精选</h2>
+            <div class="divider"></div>
+            <p class="section-desc">优质创作者的真实分享，点击探索完整内容</p>
+        </div>
+
+        <div class="filter-tabs reveal">
+            <button class="filter-tab active">全部</button>
+            <button class="filter-tab">穿搭灵感</button>
+            <button class="filter-tab">生活方式</button>
+            <button class="filter-tab">KOC分享</button>
+        </div>
+
+        <div class="content-grid">
+            <article class="content-card reveal" onclick="window.open('https://www.xiaohongshu.com/explore/6937b0be000000001e0315aa', '_blank')">
+                <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80" alt="红书作品" class="card-image">
+                <div class="card-content">
+                    <div class="card-platform">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        小红书 · 精选
+                    </div>
+                    <h3 class="card-title">江南布衣穿搭分享 | 自然质感美学</h3>
+                    <div class="card-author">@品牌合作内容</div>
+                    <div class="card-stats">
+                        <div class="stat">点赞<span>2.4k</span></div>
+                        <div class="stat">收藏<span>856</span></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="content-card reveal" onclick="window.open('https://xiaohongshu.com', '_blank')">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80" alt="穿搭" class="card-image">
+                <div class="card-content">
+                    <div class="card-platform">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        小红书
+                    </div>
+                    <h3 class="card-title">棉麻的诗意 | 慢生活的质感美学</h3>
+                    <div class="card-author">@慢生活研究所</div>
+                    <div class="card-stats">
+                        <div class="stat">点赞<span>8.7k</span></div>
+                        <div class="stat">收藏<span>2.1k</span></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="content-card reveal" onclick="window.open('https://xiaohongshu.com', '_blank')">
+                <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800&q=80" alt="穿搭" class="card-image">
+                <div class="card-content">
+                    <div class="card-platform">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        小红书
+                    </div>
+                    <h3 class="card-title">文艺女青年的周末 | 书店与咖啡馆</h3>
+                    <div class="card-author">@都市漫游者</div>
+                    <div class="card-stats">
+                        <div class="stat">点赞<span>15.3k</span></div>
+                        <div class="stat">收藏<span>4.8k</span></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="content-card reveal" onclick="window.open('https://xiaohongshu.com', '_blank')">
+                <img src="https://images.unsplash.com/photo-1485968579169-4f4935f7b28c?w=800&q=80" alt="穿搭" class="card-image">
+                <div class="card-content">
+                    <div class="card-platform">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        小红书
+                    </div>
+                    <h3 class="card-title">秋冬叠穿指南 | 层次感穿搭秘籍</h3>
+                    <div class="card-author">@穿搭达人小A</div>
+                    <div class="card-stats">
+                        <div class="stat">点赞<span>22.1k</span></div>
+                        <div class="stat">收藏<span>6.5k</span></div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 同款单品 -->
+    <section class="products-section" id="products">
+        <div class="section-header reveal">
+            <span class="section-tag">CURATED PRODUCTS</span>
+            <h2 class="section-title">达人同款</h2>
+            <div class="divider"></div>
+            <p class="section-desc">点击单品，前往微商城探索更多</p>
+        </div>
+
+        <div class="products-grid">
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">亚麻宽松衬衫</div>
+                        <div class="product-price">¥1,280<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1551028919-ac76c9028d1e?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">棉麻阔腿裤</div>
+                        <div class="product-price">¥980<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">手工编织包</div>
+                        <div class="product-price">¥1,580<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">羊皮乐福鞋</div>
+                        <div class="product-price">¥2,180<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">oversize 风衣</div>
+                        <div class="product-price">¥3,280<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card reveal" onclick="window.open('https://jnby.com', '_blank')">
+                <div class="product-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=80" alt="单品" class="product-image">
+                    <div class="product-overlay">
+                        <div class="product-tag">SPRING 2025</div>
+                        <div class="product-name">真丝围巾</div>
+                        <div class="product-price">¥680<span>CNY</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 品牌故事 -->
+    <section class="story-section" id="stories">
+        <div class="story-grid">
+            <div class="story-item reveal">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1000&q=80" alt="品牌故事" class="story-image">
+                <div class="story-content">
+                    <div class="story-label">BRAND STORY</div>
+                    <h3 class="story-title">自然·艺术·生活</h3>
+                    <p class="story-desc">从自然中汲取灵感，用设计诠释东方美学的当代表达</p>
+                </div>
+            </div>
+            <div class="story-item reveal">
+                <img src="https://images.unsplash.com/photo-1558171813-4c088753af8f?w=1000&q=80" alt="可持续发展" class="story-image">
+                <div class="story-content">
+                    <div class="story-label">SUSTAINABILITY</div>
+                    <h3 class="story-title">可持续时尚</h3>
+                    <p class="story-desc">选用天然面料，坚持环保理念，让时尚与自然和谐共生</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2 class="cta-title reveal">探索完整系列</h2>
+        <p class="cta-desc reveal">在微商城发现更多灵感单品</p>
+        <a href="https://jnby.com" target="_blank" class="cta-button reveal">
+            前往微商城
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">JNBY</div>
+        <div class="footer-links">
+            <a href="#">关于我们</a>
+            <a href="#">门店查询</a>
+            <a href="#">联系客服</a>
+            <a href="#">隐私政策</a>
+        </div>
+        <div class="footer-copy">© 2025 JNBY. All rights reserved.</div>
+    </footer>
+
+    <script>
+        // 加载动画
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1200);
+        });
+
+        // 导航滚动效果
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // 渐入动画
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                if (elementTop < windowHeight * 0.85) {
+                    el.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+
+        // 筛选标签
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                filterTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
